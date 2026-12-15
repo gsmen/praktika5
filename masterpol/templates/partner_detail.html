@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load oknapro_tags %}
+
+{% block title %}{{ partner.name }} - ОкнаПро{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'partners_list' %}">Партнёры</a></li>
+        <li class="breadcrumb-item active">{{ partner.name }}</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-building"></i> Информация о партнёре</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Тип:</strong> <span class="badge {{ partner.type|partner_type_badge }}">{{ partner.get_type_display }}</span></p>
+                <p><strong>Наименование:</strong> {{ partner.name }}</p>
+                <p><strong>Юридический адрес:</strong> {{ partner.legal_address }}</p>
+                <p><strong>ИНН:</strong> {{ partner.inn }}</p>
+                <p><strong>Директор:</strong> {{ partner.director }}</p>
+                <p><strong>Email:</strong> <a href="mailto:{{ partner.email }}">{{ partner.email }}</a></p>
+                <p><strong>Телефон:</strong> <a href="tel:{{ partner.phone }}">{{ partner.phone }}</a></p>
+                <p><strong>Рейтинг:</strong> ⭐ {{ partner.rating }}</p>
+                <p><strong>Каналы продаж:</strong> {{ partner.sales_places|default:"—" }}</p>
+                <p><strong>Общий объём продаж:</strong> {{ partner.total_sales_volume|currency }}</p>
+                <p><strong>Дата создания:</strong> {{ partner.created_at|date:"d.m.Y" }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-file-earmark-text"></i> Последние заявки партнёра</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr><th>№</th><th>Сумма</th><th>Статус</th><th>Дата</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for order in partner_orders %}
+                            <tr>
+                                <td><a href="{% url 'order_detail' order.pk %}">#{{ order.id }}</a></td>
+                                <td>{{ order.total_amount|currency }}</td>
+                                <td><span class="badge {{ order.status|order_status_badge }}">{{ order.get_status_display }}</span></td>
+                                <td>{{ order.created_at|date:"d.m.Y" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted">Заявок нет</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<a href="{% url 'partners_list' %}" class="btn btn-outline-primary"><i class="bi bi-arrow-left"></i> Назад к списку</a>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load oknapro_tags %}
+
+{% block title %}Заявка #{{ order.id }} - ОкнаПро{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'orders_list' %}">Заявки</a></li>
+        <li class="breadcrumb-item active">Заявка #{{ order.id }}</li>
+    </ol>
+</nav>
+
+<h1 class="text-heading">Заявка #{{ order.id }}</h1>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Информация о заявке</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Партнёр:</strong> <a href="{% url 'partner_detail' order.partner.pk %}">{{ order.partner.name }}</a></p>
+                <p><strong>Статус:</strong> <span class="badge {{ order.status|order_status_badge }}">{{ order.get_status_display }}</span></p>
+                <p><strong>Дата создания:</strong> {{ order.created_at|date:"d.m.Y H:i" }}</p>
+                {% if order.payment_deadline %}
+                <p><strong>Дедлайн оплаты:</strong> {{ order.payment_deadline|date:"d.m.Y H:i" }}</p>
+                {% endif %}
+                <p><strong>Предоплата:</strong> {{ order.is_prepaid|yesno:"Внесена,Не внесена" }}</p>
+                {% if order.manager %}
+                <p><strong>Менеджер:</strong> {{ order.manager.get_full_name|default:order.manager.username }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-box"></i> Состав заявки</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Продукция</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr></thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>{{ item.product.name }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ item.unit_price|currency }}</td>
+                                <td>{{ item.total|currency }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted">Позиции не добавлены</td></tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="3" class="text-end">Итого:</td>
+                                <td class="text-primary">{{ items_total|currency }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<a href="{% url 'orders_list' %}" class="btn btn-outline-primary"><i class="bi bi-arrow-left"></i> Назад к списку</a>
+{% endblock %}

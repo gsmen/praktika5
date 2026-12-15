@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load oknapro_tags %}
+
+{% block title %}Партнёры - ОкнаПро{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h1 class="text-heading mb-0">Партнёры</h1>
+    <div class="btn-group flex-wrap">
+        <a href="{% url 'calculate_material' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-calculator"></i> Рассчитать материал
+        </a>
+        {% if is_admin_user %}
+            <a href="{% url 'export_partners_csv' %}?q={{ search_query }}&type={{ current_type }}" class="btn btn-outline-primary">
+                <i class="bi bi-download"></i> Экспорт CSV
+            </a>
+            <a href="{% url 'add_partner' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Добавить партнёра
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'partners_list' %}" class="row g-3 align-items-end">
+            <div class="col-12 col-md-6">
+                <label for="search" class="form-label">Поиск по наименованию или ФИО директора:</label>
+                <input type="text" id="search" name="q" value="{{ search_query }}" class="form-control" placeholder="Введите название компании или ФИО...">
+            </div>
+            <div class="col-12 col-md-4">
+                <label for="type" class="form-label">Тип партнёра:</label>
+                <select id="type" name="type" class="form-select">
+                    <option value="">Все типы</option>
+                    <option value="dealer" {% if current_type == 'dealer' %}selected{% endif %}>Дилер</option>
+                    <option value="install_team" {% if current_type == 'install_team' %}selected{% endif %}>Монтажная организация</option>
+                    <option value="construction" {% if current_type == 'construction' %}selected{% endif %}>Строительная компания</option>
+                    <option value="retail" {% if current_type == 'retail' %}selected{% endif %}>Розничный салон</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-search"></i> Найти</button>
+                <a href="{% url 'partners_list' %}" class="btn btn-outline-secondary"><i class="bi bi-x-circle"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if not partners %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Партнёры по заданным критериям не найдены.
+    </div>
+{% else %}
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Тип</th>
+                        <th>Наименование</th>
+                        <th>Юридический адрес</th>
+                        <th>ИНН</th>
+                        <th>Директор</th>
+                        <th>Рейтинг</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for partner in partners %}
+                    <tr>
+                        <td><span class="badge {{ partner.type|partner_type_badge }}">{{ partner.get_type_display }}</span></td>
+                        <td>{{ partner.name }}</td>
+                        <td>{{ partner.legal_address }}</td>
+                        <td>{{ partner.inn }}</td>
+                        <td>{{ partner.director }}</td>
+                        <td>⭐ {{ partner.rating }}</td>
+                        <td><a href="{% url 'partner_detail' partner.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if is_paginated %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&type={{ current_type }}"><i class="bi bi-chevron-left"></i></a></li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left"></i></span></li>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item"><a class="page-link" href="?page={{ num }}&q={{ search_query }}&type={{ current_type }}">{{ num }}</a></li>
+                {% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query }}&type={{ current_type }}"><i class="bi bi-chevron-right"></i></a></li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-right"></i></span></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+{% endif %}
+
+{% if stats %}
+<div class="card mt-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-graph-up"></i> Статистика</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <p class="mb-1 text-muted">Всего партнёров:</p>
+                <h4 class="text-heading">{{ stats.total }}</h4>
+            </div>
+            <div class="col-md-4">
+                <p class="mb-1 text-muted">Всего заявок:</p>
+                <h4 class="text-heading">{{ stats.total_orders }}</h4>
+            </div>
+            <div class="col-md-4">
+                <p class="mb-1 text-muted">Общая выручка:</p>
+                <h4 class="text-heading">{{ stats.total_revenue|currency }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

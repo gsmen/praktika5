@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Журнал входов - ОкнаПро{% endblock %}
+
+{% block content %}
+<h1 class="text-heading">Журнал входов в админку</h1>
+<p class="text-muted mb-4">История попыток входа в административную панель системы</p>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover table-striped mb-0">
+            <thead>
+                <tr><th>Пользователь</th><th>Время входа</th><th>IP-адрес</th><th>Статус</th></tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td><strong>{{ log.username }}</strong></td>
+                    <td>{{ log.login_time|date:"d.m.Y H:i:s" }}</td>
+                    <td>{{ log.ip_address|default:"—" }}</td>
+                    <td>
+                        {% if log.success %}
+                            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Успешно</span>
+                        {% else %}
+                            <span class="badge bg-danger"><i class="bi bi-x-circle"></i> Неудачно</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center text-muted">Записей не найдено</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="alert alert-info mt-4">
+    <i class="bi bi-lightbulb"></i> Отображаются последние 100 записей. Таблица <code>app_loginlog</code> не имеет связей с другими таблицами БД.
+</div>
+{% endblock %}
